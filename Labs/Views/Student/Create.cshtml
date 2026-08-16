@@ -1,4 +1,9 @@
+@{
+    ViewData["Title"] = "Create Student";
+    Layout = "~/Views/Shared/MyLayoutHelper.cshtml";
+}
 @model Student
+<h1 class="mt-4">Thêm mới sinh viên</h1>
 <div>
     @* Html Tag Helper: asp-route gọi route theo tên (thay cho việc sửa action="/Admin/Student/Add" bằng Html thuần) *@
     <form asp-route="StudentAdd" method="post" enctype="multipart/form-data" class="mt-3">
