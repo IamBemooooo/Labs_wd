@@ -18,7 +18,7 @@ namespace Labs.Models
 
         [Required(ErrorMessage = "Mật khẩu không được để trống")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$",
-            ErrorMessage = "Mật khẩu phải từ 8 ký tự trở lên, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt")]
+            ErrorMessage = "Mật khẩu phải từ 8 ký tự trở lên, gồm chữ hoa, chữ thường, chữ số, ký tự đặc biệt và không dấu")]
         [DataType(DataType.Password)]
         [Display(Name = "Mật khẩu")]
         public string? Password { get; set; }//Mật khẩu
