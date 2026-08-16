@@ -1,8 +1,6 @@
 @model IEnumerable<Student>
-@* Cách 1: Html thuần - viết trực tiếp href *@
-<a href="/Admin/Student/Add" class="btn btn-secondary">Create Student (Html thuần)</a>
-@* Cách 2: Html Tag Helper - asp-route gọi route theo tên *@
-<a asp-route="StudentAdd" class="btn btn-primary">Create Student (Tag Helper)</a>
+@* Html Tag Helper: asp-route gọi route theo tên (StudentAdd) thay vì hardcode href="/Admin/Student/Add" *@
+<a asp-route="StudentAdd" class="btn btn-primary">Create Student</a>
 <table class="table table-striped">
     <thead>
         <tr>
