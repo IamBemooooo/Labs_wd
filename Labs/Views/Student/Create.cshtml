@@ -95,19 +95,4 @@
 </div>
 @section Scripts{
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        // Fix: jQuery Validate mặc định so sánh Range của <input type="date"> bằng chuỗi
-        // (giá trị input là "yyyy-MM-dd" trong khi cận min/max render ra "MM/dd/yyyy"),
-        // dẫn tới so sánh chuỗi sai và luôn báo lỗi dù ngày nhập hợp lệ.
-        // Ghi đè lại để parse thành Date thật trước khi so sánh.
-        $.validator.methods.range = function (value, element, param) {
-            if (element.type === "date") {
-                var val = new Date(value);
-                var min = new Date(param[0]);
-                var max = new Date(param[1]);
-                return this.optional(element) || (val >= min && val <= max);
-            }
-            return this.optional(element) || (value >= param[0] && value <= param[1]);
-        };
-    </script>
 }

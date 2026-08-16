@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Labs.Models
 {
-    public class Student
+    public class Student : IValidatableObject
     {
         public int Id { get; set; }//Mã sinh viên
 
@@ -41,7 +41,6 @@ namespace Labs.Models
 
         [Required(ErrorMessage = "Vui lòng nhập ngày sinh")]
         [DataType(DataType.Date)]
-        [Range(typeof(DateTime), "1/1/1963", "12/31/2005", ErrorMessage = "Ngày sinh phải trong khoảng 1/1/1963 - 31/12/2005")]
         [Display(Name = "Ngày sinh")]
         public DateTime DateOfBorth { get; set; }//Ngày sinh
 
@@ -51,5 +50,19 @@ namespace Labs.Models
         public double Score { get; set; }//Điểm
 
         public string? AvatarUrl { get; set; }//Đường dẫn ảnh đại diện
+
+        //Validate khoảng ngày sinh ở server (tránh lỗi so sánh chuỗi ngày của jQuery Validate
+        //khi dùng [Range(typeof(DateTime), ...)] kết hợp <input type="date">)
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var min = new DateTime(1963, 1, 1);
+            var max = new DateTime(2005, 12, 31);
+            if (DateOfBorth < min || DateOfBorth > max)
+            {
+                yield return new ValidationResult(
+                    "Ngày sinh phải trong khoảng 1/1/1963 - 31/12/2005",
+                    new[] { nameof(DateOfBorth) });
+            }
+        }
     }
 }
