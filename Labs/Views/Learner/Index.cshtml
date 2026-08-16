@@ -5,7 +5,16 @@
 @model IEnumerable<Learner>
 <h1 class="mt-4">Learner List</h1>
 @await Component.InvokeAsync("Major")
-<a asp-action="Create" class="btn btn-primary">Create New Learner</a>
+@* Thêm form tìm kiếm *@
+<form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+    <div class="input-group">
+        <input id="keyword" class="form-control" name="keyword"
+               type="text" placeholder="Search learner" />
+        <button id="btnSearch" class="btn btn-primary" type="button">
+            <i class="fas fa-search"></i></button>
+    </div>
+</form>
+<a asp-action="Create" class="btn btn-primary mt-2">Create New Learner</a>
 <div id="content">
     <table class="table table-striped mt-3">
         <thead>
@@ -32,14 +41,53 @@
             }
         </tbody>
     </table>
+    @* Thêm thanh nav-phân trang *@
+    <ul class="pagination">
+        @for (int i = 1; i <= ViewBag.pageNum; i++)
+        {
+            <li class="page-item" page="@i"
+                @(ViewBag.mid != null ? "mid=" + ViewBag.mid : "")
+                @(ViewBag.keyword != null ? "keyword=" + ViewBag.keyword : "")>
+                <a class="page-link" style="cursor:pointer">@i</a>
+            </li>
+        }
+    </ul>
 </div>
 @section Scripts{
     <script>
-        $("li.nav-item").click(function (e) {
-            var id = $(this).attr("id");
+        //click vào 1 trang trong thanh phân trang
+        $('body').on('click', 'li.page-item', function (e) {
+            var page = $(this).attr("page");
+            var mid = $(this).attr("mid");
+            var keyword = $(this).attr("keyword");
+            var data = { mid: mid, keyword: keyword, pageIndex: page };
             $.ajax({
-                url: "LearnerByMajorID",
-                data: { mid: id },
+                url: "LearnerFilter",
+                data: data,
+                success: function (response) {
+                    $("div#content").html(response);
+                }
+            });
+        });
+        //click vào 1 ngành trong danh sách Major
+        $(".nav li").click(function (e) {
+            var id = $(this).attr("id");
+            var data = { mid: id };
+            $.ajax({
+                url: "LearnerFilter",
+                data: data,
+                success: function (response) {
+                    $("div#content").html(response);
+                }
+            });
+        });
+        //bấm nút tìm kiếm
+        $("button#btnSearch").click(function (e) {
+            var keyword = $("#keyword").val();
+            var data = { keyword: keyword };
+            $.ajax({
+                url: "LearnerFilter",
+                data: data,
                 success: function (response) {
                     $("div#content").html(response);
                 }
