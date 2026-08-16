@@ -28,6 +28,8 @@ namespace Labs.Controllers
             int pageNum = (int)Math.Ceiling(learners.Count() / (float)pageSize);
             //trả số trang về view để hiển thị nav-trang
             ViewBag.pageNum = pageNum;
+            //trang hiện tại luôn là trang 1 khi mới vào Index
+            ViewBag.currentPage = 1;
             //lấy dữ liệu trang đầu
             var result = learners.Take(pageSize).ToList();
             return View(result);
@@ -73,6 +75,8 @@ namespace Labs.Controllers
             int pageNum = (int)Math.Ceiling(learners.Count() / (float)pageSize);
             //gửi số trang về view để hiển thị nav-trang
             ViewBag.pageNum = pageNum;
+            //gửi trang hiện tại về view để tô màu phân biệt trên nav-phân trang
+            ViewBag.currentPage = page;
             //chọn dữ liệu trong trang hiện tại
             var result = learners.Skip(pageSize * (page - 1))
                 .Take(pageSize).Include(m => m.Major).ToList();
