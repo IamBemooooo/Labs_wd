@@ -5,3 +5,6 @@ obj/
 
 ## Visual Studio
 .vs/
+
+## User-uploaded content
+Labs/wwwroot/uploads/

@@ -6,9 +6,11 @@ namespace Labs.Controllers
 {
     public class StudentController : Controller
     {
+        private readonly IWebHostEnvironment _env;
         private List<Student> listStudents = new List<Student>();
-        public StudentController()
+        public StudentController(IWebHostEnvironment env)
         {
+            _env = env;
             //Tạo danh sách sinh viên với 4 dữ liệu mẫu
             listStudents = new List<Student>()
             {
@@ -26,13 +28,17 @@ namespace Labs.Controllers
                     Address = "A1-2021", Email = "mai@g.com" }
             };
         }
+        //Cấu hình route: Student/Index -> Admin/Student/List
+        [Route("Admin/Student/List", Name = "StudentList")]
         public IActionResult Index()
         {
             //Trả về View Index.cshtml cùng Model là danh sách sv listStudents
             return View(listStudents);
         }
 
+        //Cấu hình route: Student/Create -> Admin/Student/Add
         [HttpGet]
+        [Route("Admin/Student/Add", Name = "StudentAdd")]
         public IActionResult Create()
         {
             //lấy danh sách các giá trị Gender để hiển thị radio button trên form
@@ -48,9 +54,23 @@ namespace Labs.Controllers
             return View();
         }
         [HttpPost]
-        public IActionResult Create(Student s)
+        [Route("Admin/Student/Add")]
+        public IActionResult Create(Student s, IFormFile? avatarImage)
         {
             s.Id = listStudents.Last<Student>().Id + 1;
+            //Nếu người dùng có chọn ảnh đại diện thì lưu vào wwwroot/uploads/avatars
+            if (avatarImage != null && avatarImage.Length > 0)
+            {
+                var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "avatars");
+                Directory.CreateDirectory(uploadsFolder);
+                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(avatarImage.FileName);
+                var filePath = Path.Combine(uploadsFolder, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    avatarImage.CopyTo(stream);
+                }
+                s.AvatarUrl = "/uploads/avatars/" + fileName;
+            }
             listStudents.Add(s);
             return View("Index", listStudents);
         }

@@ -1,9 +1,13 @@
 @model IEnumerable<Student>
-<a asp-action="Create" class="btn btn-primary">Create Student</a>
+@* Cách 1: Html thuần - viết trực tiếp href *@
+<a href="/Admin/Student/Add" class="btn btn-secondary">Create Student (Html thuần)</a>
+@* Cách 2: Html Tag Helper - asp-route gọi route theo tên *@
+<a asp-route="StudentAdd" class="btn btn-primary">Create Student (Tag Helper)</a>
 <table class="table table-striped">
     <thead>
         <tr>
             <th>Mã</th>
+            <th>Ảnh</th>
             <th>Họ tên</th>
             <th>Ngày sinh</th>
             <th>Ngành</th>
@@ -18,6 +22,16 @@
         {
         <tr>
             <td>@s.Id</td>
+            <td>
+                @if (!string.IsNullOrEmpty(s.AvatarUrl))
+                {
+                    <img src="@s.AvatarUrl" style="width:50px;height:50px;object-fit:cover;border-radius:50%;" />
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </td>
             <td>@s.Name</td>
             <td>@s.DateOfBorth</td>
                 @{
