@@ -57,22 +57,35 @@ namespace Labs.Controllers
         [Route("Admin/Student/Add")]
         public IActionResult Create(Student s, IFormFile? avatarImage)
         {
-            s.Id = listStudents.Last<Student>().Id + 1;
-            //Nếu người dùng có chọn ảnh đại diện thì lưu vào wwwroot/uploads/avatars
-            if (avatarImage != null && avatarImage.Length > 0)
+            if (ModelState.IsValid)
             {
-                var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "avatars");
-                Directory.CreateDirectory(uploadsFolder);
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(avatarImage.FileName);
-                var filePath = Path.Combine(uploadsFolder, fileName);
-                using (var stream = new FileStream(filePath, FileMode.Create))
+                s.Id = listStudents.Last<Student>().Id + 1;
+                //Nếu người dùng có chọn ảnh đại diện thì lưu vào wwwroot/uploads/avatars
+                if (avatarImage != null && avatarImage.Length > 0)
                 {
-                    avatarImage.CopyTo(stream);
+                    var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "avatars");
+                    Directory.CreateDirectory(uploadsFolder);
+                    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(avatarImage.FileName);
+                    var filePath = Path.Combine(uploadsFolder, fileName);
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        avatarImage.CopyTo(stream);
+                    }
+                    s.AvatarUrl = "/uploads/avatars/" + fileName;
                 }
-                s.AvatarUrl = "/uploads/avatars/" + fileName;
+                listStudents.Add(s);
+                return View("Index", listStudents);
             }
-            listStudents.Add(s);
-            return View("Index", listStudents);
+            //Dữ liệu không hợp lệ: nạp lại ViewBag cho dropdown/radio rồi trả về form kèm lỗi
+            ViewBag.AllGenders = Enum.GetValues(typeof(Gender)).Cast<Gender>().ToList();
+            ViewBag.AllBranches = new List<SelectListItem>()
+            {
+                new SelectListItem { Text = "IT", Value = "1" },
+                new SelectListItem { Text = "BE", Value = "2" },
+                new SelectListItem { Text = "CE", Value = "3" },
+                new SelectListItem { Text = "EE", Value = "4" }
+            };
+            return View(s);
         }
     }
 }
