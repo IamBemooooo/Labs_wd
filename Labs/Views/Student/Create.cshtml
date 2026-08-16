@@ -95,4 +95,20 @@
 </div>
 @section Scripts{
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Đăng ký rule "daterange" cho DateRangeAttribute (Models/DateRangeAttribute.cs).
+        // Rule riêng, không đụng tới rule "range" mặc định (đang dùng cho Score),
+        // so sánh bằng Date thật thay vì chuỗi -> không bị lỗi ngày hợp lệ bị chặn.
+        $.validator.addMethod("daterange", function (value, element, params) {
+            if (this.optional(element)) return true;
+            var val = new Date(value);
+            var min = new Date(params.min);
+            var max = new Date(params.max);
+            return val >= min && val <= max;
+        });
+        $.validator.unobtrusive.adapters.add("daterange", ["min", "max"], function (options) {
+            options.rules["daterange"] = { min: options.params.min, max: options.params.max };
+            options.messages["daterange"] = options.message;
+        });
+    </script>
 }
