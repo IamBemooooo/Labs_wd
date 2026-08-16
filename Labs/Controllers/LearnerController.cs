@@ -13,10 +13,32 @@ namespace Labs.Controllers
         {
             db = context;
         }
-        public IActionResult Index()
+        public IActionResult Index(int? mid)
         {
-            var learners = db.Learners.Include(m => m.Major).ToList();
-            return View(learners);
+            if (mid == null)
+            {
+                var learners = db.Learners.Include(m => m.Major).ToList();
+                return View(learners);
+            }
+            else
+            {
+                var learners = db.Learners
+                    .Where(l => l.MajorID == mid)
+                    .Include(m => m.Major).ToList();
+                return View(learners);
+            }
+        }
+
+        //lọc Learner theo MajorID, trả về PartialView để load bằng AJAX
+        public IActionResult LearnerByMajorID(int? mid)
+        {
+            var query = db.Learners.Include(m => m.Major).AsQueryable();
+            if (mid != null)
+            {
+                query = query.Where(l => l.MajorID == mid);
+            }
+            var learners = query.ToList();
+            return PartialView("LearnerTable", learners);
         }
 
         //thêm 2 action create
